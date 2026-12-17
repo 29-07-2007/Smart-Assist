@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Assist</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f7ff;--card:#fff;--ink:#0f1f3d;--mut:#64748b;--line:#e3eaf8;--pri:#2563eb;--pri2:#1d4ed8;--soft:#e8f0ff;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1326;--card:#121c36;--ink:#e8eefc;--mut:#94a3c0;--line:#223052;--soft:#182749}}
+:root[data-theme="dark"]{--bg:#0b1326;--card:#121c36;--ink:#e8eefc;--mut:#94a3c0;--line:#223052;--soft:#182749}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+aside{width:232px;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:4px 8px 18px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:grid;place-items:center;color:#fff}
+nav button{all:unset;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mut);cursor:pointer;font-weight:500;width:100%;box-sizing:border-box}
+nav button:hover{background:var(--soft)}
+nav button.on{background:var(--pri);color:#fff}
+nav svg{width:20px;height:20px;flex:none}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mut);padding:8px}
+main{flex:1;min-width:0;padding:24px 28px 40px;max-width:1100px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;margin:0}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.dot.live{background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.18)}
+.dot.demo{background:var(--warn)}
+.dot.off{background:var(--bad)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1.4fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(15,31,61,.04)}
+.card h3{margin:0 0 12px;font-size:14px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.status{display:flex;align-items:center;gap:14px;border-radius:18px;padding:18px 20px;margin-bottom:16px;color:#fff;background:linear-gradient(120deg,#2563eb,#3b82f6);transition:background .3s}
+.status.warn{background:linear-gradient(120deg,#d97706,#f59e0b)}
+.status.bad{background:linear-gradient(120deg,#b91c1c,#ef4444)}
+.status b{font-size:20px;display:block}
+.status span{opacity:.9;font-size:14px}
+.status svg{width:34px;height:34px;flex:none}
+.sensor .val{font-size:34px;font-weight:700;line-height:1}
+.sensor .val small{font-size:14px;color:var(--mut);font-weight:500}
+.sensor .lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:700;background:rgba(22,163,74,.14);color:var(--ok)}
+.tag.warn{background:rgba(245,158,11,.16);color:#b45309}
+.tag.bad{background:rgba(220,38,38,.14);color:var(--bad)}
+.bar{height:8px;background:var(--soft);border-radius:9px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:9px;transition:width .4s,background .3s}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.radar{width:100%;max-width:420px;margin:0 auto;display:block}
+.zone{fill:var(--ok);fill-opacity:.22;stroke:var(--ok);stroke-width:1.5;transition:.3s}
+.zone.warn{fill:var(--warn);stroke:var(--warn);fill-opacity:.3}
+.zone.bad{fill:var(--bad);stroke:var(--bad);fill-opacity:.38}
+.ring{fill:none;stroke:var(--line);stroke-dasharray:4 5}
+.batt{display:flex;align-items:center;gap:14px}
+.batt .big{font-size:34px;font-weight:700}
+.cell{flex:1;height:22px;border:2px solid var(--mut);border-radius:6px;padding:2px;position:relative}
+.cell i{display:block;height:100%;border-radius:3px;background:var(--ok);width:80%;transition:.4s}
+.motors{display:flex;gap:10px;margin-top:6px}
+.motor{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600;color:var(--mut)}
+.motor.on{background:var(--pri);color:#fff;animation:buzz .15s infinite}
+@keyframes buzz{50%{transform:translateX(2px)}}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}
+.row .t{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--pri);flex:none;font-weight:700;font-size:13px}
+.ic.warn{background:rgba(245,158,11,.16);color:#b45309}.ic.bad{background:rgba(220,38,38,.14);color:var(--bad)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number]{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.btn{all:unset;cursor:pointer;background:var(--pri);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;text-align:center}
+.btn:hover{background:var(--pri2)}
+.btn.ghost{background:var(--soft);color:var(--pri)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw input{width:44px;height:24px;accent-color:var(--pri)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{all:unset;flex:1;text-align:center;padding:9px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.view{display:none}.view.on{display:block}
+code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:12px}
+pre{background:var(--soft);padding:12px;border-radius:12px;overflow-x:auto;font-size:12px;margin:8px 0 0}
+.hint{color:var(--mut);font-size:12px;margin-top:6px}
+@media(max-width:820px){
+ aside{position:fixed;bottom:0;left:0;right:0;top:auto;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:space-around}
+ .brand,.side-foot{display:none}
+ nav{display:flex;width:100%;justify-content:space-around}
+ nav button{flex-direction:column;gap:3px;font-size:11px;padding:7px 4px;text-align:center;align-items:center;justify-content:center}
+ main{padding:16px 14px 100px}
+ .g2,.g3{grid-template-columns:1fr}
+ .g3.keep{grid-template-columns:repeat(3,1fr);gap:8px}
+ .g3.keep .card{padding:12px}.g3.keep .val{font-size:24px}
+}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M7 21h10"/></svg></div>Smart Assist</div>
+ <nav id="nav">
+  <button data-v="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
+  <button data-v="sens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1"/><path d="M12 15v6"/></svg>Sensors</button>
+  <button data-v="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>Alerts</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2L10 21h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
+ </nav>
+ <div class="side-foot">ESP32 · 3× ultrasonic · vibration alerts</div>
+</aside>
+
+<main>
+<header>
+ <div><h1 id="title">Dashboard</h1><div class="sub" id="sub">Live overview of your navigation stick</div></div>
+ <div class="pill"><span class="dot" id="cdot"></span><span id="ctext">Demo mode</span></div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="view on" id="v-dash">
+ <div class="status" id="status">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+  <div><b id="stT">Path clear</b><span id="stS">No obstacles detected nearby</span></div>
+ </div>
+ <div class="grid g3 keep" style="margin-bottom:16px" id="mini"></div>
+ <div class="grid g2">
+  <div class="card"><h3>Obstacle radar</h3><div id="radarBox"></div></div>
+  <div class="grid">
+   <div class="card"><h3>Battery</h3>
+    <div class="batt"><div class="big" id="bPct">--%</div><div class="cell"><i id="bCell"></i></div></div>
+    <div class="hint" id="bTxt">Estimated runtime —</div></div>
+   <div class="card"><h3>Vibration motors</h3>
+    <div class="motors"><div class="motor" id="m-left">LEFT</div><div class="motor" id="m-front">FRONT</div><div class="motor" id="m-right">RIGHT</div></div>
+    <div class="hint">Grip-handle actuators pulse when an obstacle is inside the danger range.</div></div>
+   <div class="card"><h3>Latest alerts</h3><div class="list" id="recent"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- SENSORS -->
+<section class="view" id="v-sens">
+ <div class="grid g3" id="big"></div>
+ <div class="card" style="margin-top:16px"><h3>Distance trend (last 40 readings)</h3>
+  <svg id="spark" viewBox="0 0 600 160" style="width:100%;height:auto"></svg>
+  <div class="hint">Blue = front · Green = left · Orange = right</div></div>
+</section>
+
+<!-- ALERTS -->
+<section class="view" id="v-alerts">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Alert history</h3><button class="btn ghost" id="clr">Clear</button></div>
+  <div class="list" id="hist"></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-set">
+ <div class="grid g2">
+  <div class="card"><h3>ESP32 connection</h3>
+   <div class="seg" id="mode"><button data-m="demo" class="on">Demo mode</button><button data-m="live">Live WebSocket</button></div>
+   <label>WebSocket URL</label>
+   <input type="text" id="url" placeholder="ws://192.168.4.1:81">
+   <div class="hint">Use the ESP32 IP from the Serial Monitor. Published HTTPS pages need <code>wss://</code>; run locally over <code>http://</code> for plain <code>ws://</code>.</div>
+   <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="save">Save &amp; connect</button><button class="btn ghost" id="disc">Disconnect</button></div>
+   <div class="hint" id="msg"></div>
+  </div>
+  <div class="card"><h3>Alert thresholds</h3>
+   <label>Danger distance: <span id="dv"></span> cm</label><input type="range" id="dr" min="20" max="120" step="5">
+   <label>Warning distance: <span id="wv"></span> cm</label><input type="range" id="wr" min="60" max="250" step="5">
+   <div class="sw"><span>Vibration alerts</span><input type="checkbox" id="vib" checked></div>
+   <div class="sw"><span>Sound alerts in app</span><input type="checkbox" id="snd"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Expected ESP32 message</h3>
+  <pre>{"front":142,"left":88,"right":210,"battery":76,"vib":{"front":false,"left":true,"right":false}}</pre>
+  <div class="hint">Distances in cm, sent every 200–500 ms. <code>battery</code> is a percentage; <code>vib</code> is optional.</div>
+ </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SIDES=[["left","Left"],["front","Front"],["right","Right"]];
+const MAX=250;
+let cfg={mode:"demo",url:"ws://192.168.4.1:81",danger:50,warn:120,vib:true,snd:false};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem("sa-cfg")||"{}"))}catch(e){}
+let data={front:200,left:200,right:200,battery:100,vib:{front:false,left:false,right:false}};
+let hist=[];let trend={front:[],left:[],right:[]};let lastZone={front:"ok",left:"ok",right:"ok"};
+let alerts=[];let ws=null,timer=null,t0=0;
+
+const zoneOf=d=>d<=cfg.danger?"bad":d<=cfg.warn?"warn":"ok";
+const label={ok:"CLEAR",warn:"CAUTION",bad:"DANGER"};
+const cls=z=>z==="ok"?"":z;
+
+/* ---------- UI build ---------- */
+$("#mini").innerHTML=SIDES.map(([k,n])=>`<div class="card sensor"><div class="lab"><span>${n}</span></div><div class="val" id="mv-${k}">--<small> cm</small></div></div>`).join("");
+$("#big").innerHTML=SIDES.map(([k,n])=>`<div class="card sensor"><div class="lab"><span>${n} sensor</span><span class="tag" id="tg-${k}">CLEAR</span></div><div class="val" id="bv-${k}">--<small> cm</small></div><div class="bar"><i id="bb-${k}"></i></div></div>`).join("");
+$("#radarBox").innerHTML=`<svg class="radar" viewBox="0 0 400 300">
+ <circle class="ring" cx="200" cy="270" r="230"/><circle class="ring" cx="200" cy="270" r="150"/><circle class="ring" cx="200" cy="270" r="75"/>
+ <path id="z-left" class="zone" d="M200 270 L40 150 A200 200 0 0 1 100 90 Z"/>
+ <path id="z-front" class="zone" d="M200 270 L110 85 A200 200 0 0 1 290 85 Z"/>
+ <path id="z-right" class="zone" d="M200 270 L360 150 A200 200 0 0 0 300 90 Z"/>
+ <circle cx="200" cy="270" r="16" fill="var(--pri)"/><text x="200" y="275" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">YOU</text>
+ <text id="rt-left" x="70" y="140" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">--</text>
+ <text id="rt-front" x="200" y="115" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">--</text>
+ <text id="rt-right" x="330" y="140" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">--</text></svg>`;
+
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ $$("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+ $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+ const m={dash:["Dashboard","Live overview of your navigation stick"],sens:["Sensors","Front, left and right ultrasonic readings"],alerts:["Alert history","Every obstacle event, newest first"],set:["Settings","ESP32 connection and alert thresholds"]}[b.dataset.v];
+ $("#title").textContent=m[0];$("#sub").textContent=m[1];};
+
+/* ---------- Render ---------- */
+function render(){
+ let worst="ok",wk="";
+ SIDES.forEach(([k,n])=>{
+  const d=Math.round(data[k]),z=zoneOf(d);
+  $("#mv-"+k).innerHTML=`${d}<small> cm</small>`;
+  $("#bv-"+k).innerHTML=`${d}<small> cm</small>`;
+  const tg=$("#tg-"+k);tg.textContent=label[z];tg.className="tag "+cls(z);
+  const bb=$("#bb-"+k);bb.style.width=Math.max(4,100-Math.min(d,MAX)/MAX*100)+"%";bb.className=cls(z);
+  $("#z-"+k).setAttribute("class","zone "+cls(z));
+  $("#rt-"+k).textContent=d+" cm";
+  const rank={ok:0,warn:1,bad:2};if(rank[z]>rank[worst]){worst=z;wk=n}
+  const v=cfg.vib&&(data.vib?data.vib[k]:z==="bad");
+  $("#m-"+k).classList.toggle("on",!!v);
+  trend[k].push(Math.min(d,MAX));if(trend[k].length>40)trend[k].shift();
+  if(z!==lastZone[k]){ if(z!=="ok")addAlert(k,n,d,z); lastZone[k]=z; }
+ });
+ const st=$("#status");st.className="status "+cls(worst);
+ $("#stT").textContent=worst==="ok"?"Path clear":worst==="warn"?`Caution: obstacle ${wk.toLowerCase()}`:`Danger: obstacle ${wk.toLowerCase()}`;
+ $("#stS").textContent=worst==="ok"?"No obstacles detected nearby":worst==="warn"?"Something is approaching, slow down":"Very close — stop and check your surroundings";
+ const b=Math.round(data.battery);$("#bPct").textContent=b+"%";
+ const c=$("#bCell");c.style.width=b+"%";c.style.background=b<20?"var(--bad)":b<40?"var(--warn)":"var(--ok)";
+ $("#bTxt").textContent=b<20?"Low battery — charge soon":"Estimated runtime about "+(b*0.12).toFixed(1)+" h";
+ drawSpark();
+}
+function drawSpark(){
+ const cols={front:"#2563eb",left:"#16a34a",right:"#f59e0b"};
+ let s='<g stroke="var(--line)"><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="80" x2="600" y2="80"/><line x1="0" y1="120" x2="600" y2="120"/></g>';
+ for(const k in trend){const p=trend[k].map((v,i)=>`${i*(600/39)},${155-v/MAX*150}`).join(" ");
+  s+=`<polyline fill="none" stroke="${cols[k]}" stroke-width="2.5" stroke-linejoin="round" points="${p}"/>`}
+ $("#spark").innerHTML=s;
+}
+function addAlert(k,n,d,z){
+ const a={k,n,d,z,t:new Date()};alerts.unshift(a);if(alerts.length>100)alerts.pop();
+ if(z==="bad"&&cfg.snd)beep();
+ renderAlerts();
+}
+function renderAlerts(){
+ const row=a=>`<div class="row"><div class="ic ${cls(a.z)}">${a.n[0]}</div><div><b>${a.n} obstacle — ${label[a.z].toLowerCase()}</b><div class="hint" style="margin:0">${Math.round(a.d)} cm away</div></div><div class="t">${a.t.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}</div></div>`;
+ const empty='<div class="hint" style="padding:12px 4px">No alerts yet.</div>';
+ $("#recent").innerHTML=alerts.slice(0,4).map(row).join("")||empty;
+ $("#hist").innerHTML=alerts.map(row).join("")||empty;
+}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},160)}catch(e){}}
+
+/* ---------- Connection ---------- */
+function setConn(state,text){$("#cdot").className="dot "+state;$("#ctext").textContent=text}
+function stop(){clearInterval(timer);timer=null;if(ws){ws.onclose=null;ws.close();ws=null}}
+function startDemo(){
+ stop();setConn("demo","Demo mode");t0=0;data.battery=Math.max(data.battery,78);
+ timer=setInterval(()=>{t0+=.12;
+  const w=(a,p,o)=>Math.max(15,Math.min(MAX,130+Math.sin(t0*a+p)*110+o));
+  data.front=w(.9,0,Math.sin(t0*.3)*20);data.left=w(.6,2,0);data.right=w(.75,4,0);
+  data.battery=Math.max(5,data.battery-.004);
+  data.vib={front:data.front<=cfg.danger,left:data.left<=cfg.danger,right:data.right<=cfg.danger};
+  render()},250);
+}
+function startLive(){
+ stop();setConn("demo","Connecting…");
+ try{ws=new WebSocket(cfg.url)}catch(e){setConn("off","Invalid URL");$("#msg").textContent="Could not open: "+e.message;return}
+ ws.onopen=()=>{setConn("live","Live · ESP32");$("#msg").textContent="Connected."};
+ ws.onmessage=ev=>{try{const j=JSON.parse(ev.data);
+   ["front","left","right","battery"].forEach(k=>{if(typeof j[k]==="number")data[k]=j[k]});
+   data.vib=j.vib||{front:data.front<=cfg.danger,left:data.left<=cfg.danger,right:data.right<=cfg.danger};render()}catch(e){}};
+ ws.onerror=()=>{$("#msg").textContent="Connection error. Check the IP, port and that you are on the ESP32's network."};
+ ws.onclose=()=>{setConn("off","Disconnected");$("#msg").textContent="Disconnected. Retrying in 3 s…";timer=setTimeout(()=>cfg.mode==="live"&&startLive(),3000)};
+}
+function apply(){cfg.mode==="live"?startLive():startDemo()}
+function persist(){try{localStorage.setItem("sa-cfg",JSON.stringify(cfg))}catch(e){}}
+
+/* ---------- Settings wiring ---------- */
+function syncSettings(){
+ $("#url").value=cfg.url;$("#dr").value=cfg.danger;$("#wr").value=cfg.warn;$("#vib").checked=cfg.vib;$("#snd").checked=cfg.snd;
+ $("#dv").textContent=cfg.danger;$("#wv").textContent=cfg.warn;
+ $$("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===cfg.mode));
+}
+$("#mode").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.mode=b.dataset.m;syncSettings()};
+$("#save").onclick=()=>{cfg.url=$("#url").value.trim()||cfg.url;persist();apply()};
+$("#disc").onclick=()=>{cfg.mode="demo";persist();syncSettings();apply();$("#msg").textContent="Switched to demo mode."};
+$("#dr").oninput=e=>{cfg.danger=+e.target.value;if(cfg.warn<=cfg.danger)cfg.warn=cfg.danger+10;syncSettings();persist()};
+$("#wr").oninput=e=>{cfg.warn=Math.max(+e.target.value,cfg.danger+10);syncSettings();persist()};
+$("#vib").onchange=e=>{cfg.vib=e.target.checked;persist()};
+$("#snd").onchange=e=>{cfg.snd=e.target.checked;persist()};
+$("#clr").onclick=()=>{alerts=[];renderAlerts()};
+
+syncSettings();renderAlerts();apply();
+</script>
+</body>
+</html>
